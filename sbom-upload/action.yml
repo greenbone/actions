@@ -2,6 +2,9 @@ name: "SBOM upload"
 description: "Receive Dependabot alerts for package manifests"
 
 inputs:
+  additional-manifests:
+    description: "Newline-separated repository-relative manifest files to preserve before checkout and include even when ignored. No globs."
+    default: ""
   git-user:
     description: "Git user name for commit, set only if autocommit is desired. Default: empty"
   git-user-email:
@@ -19,14 +22,78 @@ branding:
 runs:
   using: "composite"
   steps:
+    - name: Preserve additional manifests
+      id: manifests
+      if: inputs.additional-manifests != ''
+      shell: bash
+      env:
+        ADDITIONAL_MANIFESTS: ${{ inputs.additional-manifests }}
+      run: |
+        set -euo pipefail
+        cd "${GITHUB_WORKSPACE}"
+        preserved_dir="$(mktemp -d "${RUNNER_TEMP}/sbom-manifests.XXXXXX")"
+        workspace="$(pwd -P)"
+        while IFS= read -r manifest || [[ -n "${manifest}" ]]; do
+          manifest="${manifest%$'\r'}"
+          [[ -n "${manifest}" ]] || continue
+          case "${manifest}" in
+            /* | .. | ../* | */../* | */..)
+              printf 'Manifest must be a repository-relative path: %s\n' "${manifest}" >&2
+              exit 1
+              ;;
+          esac
+          if [[ ! -f "${manifest}" ]]; then
+            printf 'Required manifest is missing or not a file: %s\n' "${manifest}" >&2
+            exit 1
+          fi
+          resolved="$(realpath -- "${manifest}")"
+          if [[ "${resolved}" != "${workspace}/"* ]]; then
+            printf 'Manifest resolves outside the repository: %s\n' "${manifest}" >&2
+            exit 1
+          fi
+          # Copy contents, not symlinks that checkout could leave dangling.
+          cp --dereference --parents -- "${manifest}" "${preserved_dir}/"
+        done <<<"${ADDITIONAL_MANIFESTS}"
+        printf 'path=%s\n' "${preserved_dir}" >>"${GITHUB_OUTPUT}"
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         token: ${{ inputs.token }}
-    - name: Generate SBOM
+    - name: Prepare manifest scan tree
+      id: sources
+      if: inputs.additional-manifests != ''
+      shell: bash
+      env:
+        SAVED_MANIFESTS: ${{ steps.manifests.outputs.path }}
       run: |
-        curl -Lo $RUNNER_TEMP/sbom-tool https://github.com/microsoft/sbom-tool/releases/download/v1.1.2/sbom-tool-linux-x64
-        chmod +x $RUNNER_TEMP/sbom-tool
-        $RUNNER_TEMP/sbom-tool generate -b . -bc . -pn ${{ github.repository }} -pv 1.0.0 -ps "Greenbone AG" -nsb https://greenbone.net -V Verbose
+        set -euo pipefail
+        cd "${GITHUB_WORKSPACE}"
+        scan_root="$(mktemp -d "${RUNNER_TEMP}/sbom-sources.XXXXXX")"
+        git archive HEAD | tar -xf - -C "${scan_root}"
+        # Only tracked files were copied. Ignore rules must not hide the explicitly
+        # supplied generated manifests when they are added to this isolated tree.
+        while IFS= read -r -d '' ignore_file; do
+          rm -f -- "${scan_root}/${ignore_file}"
+        done < <(git ls-files -z -- '.gitignore' '**/.gitignore')
+        cp -a "${SAVED_MANIFESTS}/." "${scan_root}/"
+        printf 'path=%s\n' "${scan_root}" >>"${GITHUB_OUTPUT}"
+    - name: Generate SBOM
+      env:
+        SCAN_ROOT: ${{ steps.sources.outputs.path || github.workspace }}
+        REPOSITORY: ${{ github.repository }}
+      run: |
+        curl --fail --location --silent --show-error \
+          https://github.com/microsoft/sbom-tool/releases/download/v1.1.2/sbom-tool-linux-x64 \
+          --output "${RUNNER_TEMP}/sbom-tool"
+        printf '80512bf4071c223c3220a02d39f396c91799df3fefbab20aa8cd564f43093c31  %s\n' \
+          "${RUNNER_TEMP}/sbom-tool" | sha256sum --check
+        chmod +x "${RUNNER_TEMP}/sbom-tool"
+        "${RUNNER_TEMP}/sbom-tool" generate -b "${SCAN_ROOT}" -bc "${SCAN_ROOT}" \
+          -pn "${REPOSITORY}" -pv "${GITHUB_SHA}" -ps "Greenbone AG" \
+          -nsb https://greenbone.net -V Information
+        if [[ "${SCAN_ROOT}" != "${GITHUB_WORKSPACE}" ]]; then
+          mkdir -p "${GITHUB_WORKSPACE}/_manifest"
+          cp -a "${SCAN_ROOT}/_manifest/spdx_2.2" "${GITHUB_WORKSPACE}/_manifest/"
+        fi
       shell: bash
     - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
@@ -36,6 +103,8 @@ runs:
       uses: advanced-security/spdx-dependency-submission-action@b009efcf8b9d562a4569d2028c276522232e631f # v0.4.0
       with:
         filePath: "_manifest/spdx_2.2/"
+        repoSha: ${{ github.sha }}
+        repoRef: ${{ github.ref }}
     - name: Setup github user
       if: inputs.git-user && inputs.git-user-email && inputs.token
       uses: greenbone/actions/set-github-user@v3
