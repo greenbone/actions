@@ -22,12 +22,19 @@ runs:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         token: ${{ inputs.token }}
-    - name: Generate SBOM
+    - name: Prepare SBOM generation
       run: |
-        curl -Lo $RUNNER_TEMP/sbom-tool https://github.com/microsoft/sbom-tool/releases/download/v1.1.2/sbom-tool-linux-x64
-        chmod +x $RUNNER_TEMP/sbom-tool
-        $RUNNER_TEMP/sbom-tool generate -b . -bc . -pn ${{ github.repository }} -pv 1.0.0 -ps "Greenbone AG" -nsb https://greenbone.net -V Verbose
+        mkdir -p _manifest/spdx_2.2
+        printf 'skip-db-update: true\n' > "$RUNNER_TEMP/trivy-sbom.yaml"
       shell: bash
+    - name: Generate SBOM
+      uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # 0.36.0
+      with:
+        scan-type: fs
+        scan-ref: .
+        format: spdx-json
+        output: _manifest/spdx_2.2/manifest.spdx.json
+        trivy-config: ${{ runner.temp }}/trivy-sbom.yaml
     - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: sbom

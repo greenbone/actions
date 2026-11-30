@@ -1,6 +1,8 @@
 SPDX to Dependency Graph Action
 
-This action makes it easy to upload an SPDX 2.2 formatted SBOM to GitHub's dependency submission API. This lets you quickly receive Dependabot alerts for package manifests which GitHub doesn't directly support like pnpm or Paket by using existing off-the-shelf SBOM generators.
+This action uses [Trivy](https://github.com/aquasecurity/trivy) to generate an SPDX 2.3 JSON SBOM from the checked-out repository and uploads it to GitHub's dependency submission API. This lets you quickly receive Dependabot alerts for package manifests.
+
+Trivy catalogs dependencies from the actual package manifests (e.g. `go.mod`/`go.sum`, lockfiles), so the submitted SBOM only contains dependencies that are actually pinned and used by the project. This avoids false-positive Dependabot alerts for modules that only appear in the transitive module graph (e.g. `go list -m all` graph-only requirements) without losing test or dev dependencies.
 
 More information available in [spdx-dependency-submission](https://github.com/marketplace/actions/spdx-dependency-submission-action)
 
