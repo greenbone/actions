@@ -72,6 +72,7 @@ if [[ $PREVENT_OVERWRITE == true ]]; then
   # Never treat authentication, transport, or unrecognized failures as absence.
   error=$(<"$lookup_error")
   if [[ $error != "Error: $ARTIFACT_URL: not found" ]] &&
+      [[ $error != "Error response from registry: failed to find \"$ARTIFACT_URL\": $ARTIFACT_URL: not found" ]] &&
       ! grep -Eq '(^|: )(MANIFEST_UNKNOWN|NAME_UNKNOWN):' "$lookup_error"; then
     echo 'Unable to check destination tag; publication aborted.' >&2
     exit "$lookup_status"

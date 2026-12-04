@@ -115,6 +115,8 @@ if args[0] == 'push':
 
     def test_prevent_overwrite_allows_missing_tag(self):
         for error in (f"Error: {self.env['ARTIFACT_URL']}: not found",
+                      f'Error response from registry: failed to find "{self.env["ARTIFACT_URL"]}": '
+                      f'{self.env["ARTIFACT_URL"]}: not found',
                       'Error: registry: MANIFEST_UNKNOWN: manifest unknown',
                       'Error: registry: NAME_UNKNOWN: repository name not known'):
             with self.subTest(error=error):
@@ -126,9 +128,17 @@ if args[0] == 'push':
                 self.assert_cleaned()
 
     def test_lookup_errors_prevent_upload(self):
+        ref = self.env['ARTIFACT_URL']
+        registry_error = f'Error response from registry: failed to find "{ref}": '
         for error in ('unauthorized', 'TLS handshake failed', 'connection refused',
                       'Error: credentials: not found', 'response status code 500',
-                      'unrecognized response', 'Error: executable file not found'):
+                      'unrecognized response', 'Error: executable file not found',
+                      registry_error + f'{ref}: unauthorized',
+                      registry_error + f'{ref}: TLS handshake failed',
+                      registry_error + f'{ref}: connection refused',
+                      registry_error + 'registry.example/other:tag: not found',
+                      f'Error response from registry: failed to find "registry.example/other:tag": {ref}: not found',
+                      registry_error + f'{ref}: not found\nTLS handshake failed'):
             with self.subTest(error=error):
                 result = self.run_publish(PREVENT_OVERWRITE='true', LOOKUP_ERROR=error, SIGN='true')
                 self.assertEqual(result.returncode, 17)
