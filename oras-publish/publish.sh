@@ -37,6 +37,10 @@ fi
 while IFS= read -r annotation || [[ -n $annotation ]]; do
   annotation=${annotation%$'\r'}
   [[ -n $annotation ]] || continue
+  if [[ -n $ANNOTATION_FILE ]]; then
+    echo "annotations and annotation-file cannot be combined; put manifest annotations in the annotation file under \$manifest" >&2
+    exit 1
+  fi
   if [[ $annotation != *=* || $annotation == =* ]]; then
     echo 'Each annotation must be key=value' >&2
     exit 1

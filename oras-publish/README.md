@@ -47,7 +47,10 @@ package metadata, choose media types, and provide annotations.
 Annotations are passed as data, without shell evaluation. Blank lines are ignored;
 values may contain spaces and equals signs. Use an
 [ORAS annotation file](https://oras.land/docs/commands/oras_push/) for multiline
-values. Avoid defining the same annotation in both inputs.
+values. Nonblank `annotations` cannot be combined with `annotation-file`, even
+for disjoint keys; the action rejects this combination before registry login.
+When using an annotation file, put all manifest annotations in its `$manifest`
+object. Blank lines in `annotations` are ignored and may accompany a file.
 
 ## Signing
 

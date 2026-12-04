@@ -62,11 +62,10 @@ if args[0] == 'push':
         self.assertEqual(list(self.root.glob('oras-publish.*')), [])
 
     def test_metadata_paths_and_output(self):
-        (self.root / 'annotations.json').write_text('{}')
         result = self.run_publish(ARTIFACT_TYPE='application/vnd.greenbone.firmware.v1+tar',
                                   MEDIA_TYPE='application/vnd.greenbone.firmware.v1+tar',
                                   ANNOTATIONS='description=spaces; $(touch INJECTED)\n\nx=a=b\r\n',
-                                  ANNOTATION_FILE='annotations.json', EXPORT_MANIFEST='manifest.json')
+                                  EXPORT_MANIFEST='manifest.json')
         self.assertEqual(result.returncode, 0, result.stderr)
         login, push = self.calls()
         self.assertEqual(login['password'], 'secret')
@@ -74,13 +73,33 @@ if args[0] == 'push':
         args = push['args']
         self.assertIn('description=spaces; $(touch INJECTED)', args)
         self.assertIn('x=a=b', args)
-        self.assertIn(str(self.root / 'annotations.json'), args)
+        self.assertNotIn('--annotation-file', args)
         self.assertIn(str(self.root / 'manifest.json'), args)
         self.assertEqual(args[-1], self.file.name + ':application/vnd.greenbone.firmware.v1+tar')
         self.assertEqual(push['cwd'], str(self.file.parent))
         self.assertFalse((self.file.parent / 'INJECTED').exists())
         self.assertIn(f'reference=registry.example:5000/team/cos@{DIGEST}',
                       (self.root / 'output').read_text())
+        self.assert_cleaned()
+
+    def test_annotation_file(self):
+        (self.root / 'annotations.json').write_text('{"$manifest": {"title": "firmware"}}')
+        result = self.run_publish(ANNOTATION_FILE='annotations.json', ANNOTATIONS='\n\r\n')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        args = self.calls()[-1]['args']
+        self.assertEqual(args[args.index('--annotation-file') + 1],
+                         str(self.root / 'annotations.json'))
+        self.assertNotIn('--annotation', args)
+        self.assert_cleaned()
+
+    def test_combined_annotations_rejected_before_login(self):
+        (self.root / 'annotations.json').write_text('{"$manifest": {"title": "firmware"}}')
+        result = self.run_publish(ANNOTATION_FILE='annotations.json',
+                                  ANNOTATIONS='\n\r\ndescription=disjoint key\n')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('annotations and annotation-file cannot be combined', result.stderr)
+        self.assertFalse((self.root / 'log').exists())
+        self.assertFalse((self.root / 'output').exists())
         self.assert_cleaned()
 
     def test_prevent_overwrite_rejects_existing_tag(self):

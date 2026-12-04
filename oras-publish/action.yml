@@ -17,9 +17,9 @@ inputs:
     description: Media type of the uploaded file.
     default: application/octet-stream
   annotations:
-    description: Manifest annotations, one key=value per line. Blank lines are ignored.
+    description: Manifest annotations, one key=value per line. Blank lines are ignored. Cannot be combined with annotation-file.
   annotation-file:
-    description: Optional ORAS JSON annotation file, relative to artifact-folder or absolute.
+    description: Optional ORAS JSON annotation file, relative to artifact-folder or absolute. Cannot be combined with nonblank annotations.
   export-manifest:
     description: Optional output path for the OCI manifest, relative to artifact-folder or absolute.
   registry-user:
