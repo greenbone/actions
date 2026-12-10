@@ -159,6 +159,18 @@ updates:
           - "*"
 
   - package-ecosystem: "github-actions"
+    directory: "/coverage-js"
+    schedule:
+      interval: "weekly"
+      time: "04:00"
+    commit-message:
+      prefix: "Deps"
+    groups:
+      dependencies:
+        patterns:
+          - "*"
+
+  - package-ecosystem: "github-actions"
     directory: "/coverage-python"
     schedule:
       interval: "weekly"
@@ -291,7 +303,31 @@ updates:
           - "*"
 
   - package-ecosystem: "github-actions"
+    directory: "/helm-build-push"
+    schedule:
+      interval: "weekly"
+      time: "04:00"
+    commit-message:
+      prefix: "Deps"
+    groups:
+      dependencies:
+        patterns:
+          - "*"
+
+  - package-ecosystem: "github-actions"
     directory: "/helm-login"
+    schedule:
+      interval: "weekly"
+      time: "04:00"
+    commit-message:
+      prefix: "Deps"
+    groups:
+      dependencies:
+        patterns:
+          - "*"
+
+  - package-ecosystem: "github-actions"
+    directory: "/helm-version-upgrade"
     schedule:
       interval: "weekly"
       time: "04:00"
@@ -339,6 +375,18 @@ updates:
           - "*"
 
   - package-ecosystem: "github-actions"
+    directory: "/lint-golang"
+    schedule:
+      interval: "weekly"
+      time: "04:00"
+    commit-message:
+      prefix: "Deps"
+    groups:
+      dependencies:
+        patterns:
+          - "*"
+
+  - package-ecosystem: "github-actions"
     directory: "/lint-node"
     schedule:
       interval: "weekly"
@@ -363,6 +411,18 @@ updates:
           - "*"
 
   - package-ecosystem: "github-actions"
+    directory: "/lock-branch"
+    schedule:
+      interval: "weekly"
+      time: "04:00"
+    commit-message:
+      prefix: "Deps"
+    groups:
+      dependencies:
+        patterns:
+          - "*"
+
+  - package-ecosystem: "github-actions"
     directory: "/mattermost-notify"
     schedule:
       interval: "weekly"
@@ -376,6 +436,18 @@ updates:
 
   - package-ecosystem: "github-actions"
     directory: "/mypy-python"
+    schedule:
+      interval: "weekly"
+      time: "04:00"
+    commit-message:
+      prefix: "Deps"
+    groups:
+      dependencies:
+        patterns:
+          - "*"
+
+  - package-ecosystem: "github-actions"
+    directory: "/npm-build-push"
     schedule:
       interval: "weekly"
       time: "04:00"
@@ -717,6 +789,7 @@ updates:
       - "/detect-hidden-unicode/"
       - "/download-artifact/"
       - "/generate-dependabot-config/"
+      - "/helm-version-upgrade/"
       - "/oci-info/"
       - "/pr-conventional-commit-labeler/"
       - "/release-assets/"
