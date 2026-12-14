@@ -12,8 +12,13 @@ inputs:
   python-version:
     description: "Python version that should be installed"
     default: "3.14"
+  package-manager:
+    description: "Package manager to use, either 'poetry' or 'uv'. Default is 'poetry'."
+    default: "poetry"
   poetry-version:
     description: "Use a specific poetry version. By default the latest release is used."
+  uv-version:
+    description: "Use a specific uv version. By default the latest release is used."
   install-dependencies:
     description: "Install project dependencies. Default is 'true'. Set to an other string then 'true' to not install the dependencies."
     default: "true"
@@ -36,6 +41,7 @@ runs:
   using: "composite"
   steps:
     - name: Install poetry
+      if: ${{ inputs.package-manager == 'poetry' }}
       uses: greenbone/actions/poetry@v3
       with:
         python-version: ${{ inputs.python-version }}
@@ -45,7 +51,26 @@ runs:
         cache-poetry-installation: ${{ inputs.cache-poetry-installation }}
         install-dependencies: ${{ inputs.install-dependencies }}
         working-directory: ${{ inputs.working-directory }}
-    - run: poetry run mypy ${{ inputs.mypy-arguments }} ${{ inputs.packages }}
+    - name: Install uv
+      if: ${{ inputs.package-manager == 'uv' }}
+      uses: greenbone/actions/uv@v3
+      with:
+        python-version: ${{ inputs.python-version }}
+        uv-version: ${{ inputs.uv-version }}
+        enable-cache: ${{ inputs.cache }}
+        cache-dependency-glob: ${{ inputs.cache-dependency-path }}
+        working-directory: ${{ inputs.working-directory }}
+    - name: Install dependencies with uv
+      if: ${{ inputs.package-manager == 'uv' && inputs.install-dependencies == 'true' }}
+      run: uv sync --locked --all-extras --dev
       shell: bash
-      name: Check with mypy
+      working-directory: ${{ inputs.working-directory }}
+    - name: Check with mypy
+      env:
+        PACKAGE_MANAGER: ${{ inputs.package-manager }}
+        # Respect install-dependencies and keep any extras installed by uv sync.
+        UV_NO_SYNC: "true"
+      run: |
+        "$PACKAGE_MANAGER" run mypy ${{ inputs.mypy-arguments }} ${{ inputs.packages }}
+      shell: bash
       working-directory: ${{ inputs.working-directory }}
