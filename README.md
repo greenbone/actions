@@ -4,6 +4,14 @@
 
 Repository that contains a collection of GitHub Actions for Greenbone projects
 
+## Referencing sibling actions
+
+Composite actions use `$/` to run sibling actions at the same commit. For
+example, pinning `lint-python` to a commit also pins its `$/uv` step.
+This [syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/metadata-syntax#runsstepsuses)
+requires GitHub.com and Actions runner 2.336.0 or later. GitHub Enterprise
+Server does not support it.
+
 ## Language specific Actions
 
 We offer several actions for linting, formatting, building and testing packages/modules/projects in different programming languages

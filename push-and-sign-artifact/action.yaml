@@ -96,7 +96,7 @@ runs:
           username: ${{ inputs.registry-user }}
           password: ${{ inputs.registry-token }}
 
-      - uses: greenbone/actions/container-signing@v3
+      - uses: $/container-signing
         if: inputs.registry-token && inputs.cosign-key && inputs.cosign-password
         with:
           cosign-key: ${{ inputs.cosign-key }}

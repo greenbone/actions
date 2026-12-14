@@ -118,7 +118,7 @@ runs:
 
     - name: Signing Manifest
       if: ${{ inputs.cosign-key && inputs.cosign-key-password }}
-      uses: greenbone/actions/container-signing@v3
+      uses: $/container-signing
       with:
         cosign-key: ${{ inputs.cosign-key }}
         cosign-key-password: ${{ inputs.cosign-key-password }}

@@ -39,14 +39,14 @@ runs:
         filePath: "_manifest/spdx_2.2/"
     - name: Setup github user
       if: inputs.git-user && inputs.git-user-email && inputs.token
-      uses: greenbone/actions/set-github-user@v3
+      uses: $/set-github-user
       with:
         user: ${{ inputs.git-user }}
         mail: ${{ inputs.git-user-email }}
         token: ${{ inputs.token }}
     - name: Disable branch protection for admin user
       if: always() && inputs.bypass-branch-protection && inputs.git-user && inputs.git-user-email && inputs.token
-      uses: greenbone/actions/admin-bypass@v3
+      uses: $/admin-bypass
       with:
         allow: "true"
         github-token: ${{ inputs.token }}
@@ -61,7 +61,7 @@ runs:
         git push
     - name: Enable branch protection for admin user
       if: always() && inputs.bypass-branch-protection && inputs.git-user && inputs.git-user-email && inputs.token
-      uses: greenbone/actions/admin-bypass@v3
+      uses: $/admin-bypass
       with:
         allow: "false"
         github-token: ${{ inputs.token }}

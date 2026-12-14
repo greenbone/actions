@@ -61,7 +61,7 @@ runs:
   using: "composite"
   steps:
     - name: Setup
-      uses: greenbone/actions/uv@v3
+      uses: $/uv
       with:
         uv-version: ${{ inputs.uv-version }}
 

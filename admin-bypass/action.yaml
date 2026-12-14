@@ -24,7 +24,7 @@ runs:
   using: "composite"
   steps:
     - name: Set up Python and pontos
-      uses: greenbone/actions/setup-pontos@v3
+      uses: $/setup-pontos
     - name: Configure admin bypass
       run: |
         if [[ "$ALLOW" == "true" ]]; then

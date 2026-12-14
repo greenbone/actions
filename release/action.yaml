@@ -118,13 +118,13 @@ runs:
         ref: ${{ inputs.ref }}
         repository: ${{ inputs.repository }}
     - name: Set git name, mail and origin
-      uses: greenbone/actions/set-github-user@v3
+      uses: $/set-github-user
       with:
         user: ${{ inputs.github-user }}
         mail: ${{ inputs.github-user-mail }}
         token: ${{ inputs.github-user-token }}
     - name: Set up Python and pontos
-      uses: greenbone/actions/setup-pontos@v3
+      uses: $/setup-pontos
       with:
         python-version: ${{ inputs.python-version }}
 
@@ -213,7 +213,7 @@ runs:
       # Enable admin bypass
     - name: Allow admin users bypassing protection on ${{ inputs.ref}} branch
       if: inputs.admin-bypass == 'true'
-      uses: greenbone/actions/admin-bypass@v3
+      uses: $/admin-bypass
       with:
         allow: "true"
         github-token: ${{ inputs.github-user-token }}
@@ -232,7 +232,7 @@ runs:
       # Disable admin bypass
     - name: Disable bypassing protection on ${{ inputs.ref}} branch for admin users
       if: always() && inputs.admin-bypass == 'true'
-      uses: greenbone/actions/admin-bypass@v3
+      uses: $/admin-bypass
       with:
         allow: "false"
         github-token: ${{ inputs.github-user-token }}
@@ -240,7 +240,7 @@ runs:
 
       # Signing
     - name: Sign assets for released version
-      uses: greenbone/actions/sign-release-files@v3
+      uses: $/sign-release-files
       if: inputs.sign-release-files == 'true' && inputs.gpg-key && inputs.gpg-fingerprint && inputs.gpg-passphrase
       with:
         python-version: ${{ inputs.python-version }}

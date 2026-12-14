@@ -40,7 +40,7 @@ runs:
         cache: ${{ inputs.cache == 'true' && 'poetry' || '' }}
         cache-dependency-path: ${{ inputs.cache-dependency-path }}
     - name: Set up poetry
-      uses: greenbone/actions/pipx@v3
+      uses: $/pipx
       with:
         python-path: ${{ steps.python.outputs.python-path }}
         cache: ${{ inputs.cache-poetry-installation }}

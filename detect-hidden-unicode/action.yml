@@ -34,7 +34,7 @@ runs:
   using: "composite"
   steps:
     - name: Install detect-hidden-unicode
-      uses: greenbone/actions/uv@v3
+      uses: $/uv
       with:
         install: "${{ github.action_path }}/."
         python-version: ${{ inputs.python-version }}

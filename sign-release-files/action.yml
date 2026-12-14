@@ -87,7 +87,7 @@ runs:
       with:
         repository: ${{ inputs.repository }}
     - name: Set up Python and pontos
-      uses: greenbone/actions/setup-pontos@v3
+      uses: $/setup-pontos
       with:
         python-version: ${{ inputs.python-version }}
     - name: Import gpg key from secrets

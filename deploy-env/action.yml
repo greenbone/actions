@@ -66,7 +66,7 @@ runs:
 
     - name: Create ssh known hosts file
       if: inputs.ssh-known-hosts
-      uses: greenbone/actions/ssh-known-hosts@v3
+      uses: $/ssh-known-hosts
       with:
         known_hosts: ${{ inputs.ssh-known-hosts }}
 
