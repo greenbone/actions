@@ -41,8 +41,7 @@ runs:
   using: "composite"
   steps:
     - name: Install poetry
-      if: ${{ inputs.package-manager == 'poetry' }}
-      uses: greenbone/actions/poetry@v3
+      uses: $/poetry
       with:
         python-version: ${{ inputs.python-version }}
         poetry-version: ${{ inputs.poetry-version }}
@@ -51,15 +50,16 @@ runs:
         cache-poetry-installation: ${{ inputs.cache-poetry-installation }}
         install-dependencies: ${{ inputs.install-dependencies }}
         working-directory: ${{ inputs.working-directory }}
+      if: ${{ inputs.package-manager == 'poetry' }}
     - name: Install uv
-      if: ${{ inputs.package-manager == 'uv' }}
-      uses: greenbone/actions/uv@v3
+      uses: $/uv
       with:
         python-version: ${{ inputs.python-version }}
         uv-version: ${{ inputs.uv-version }}
         enable-cache: ${{ inputs.cache }}
         cache-dependency-glob: ${{ inputs.cache-dependency-path }}
         working-directory: ${{ inputs.working-directory }}
+      if: ${{ inputs.package-manager == 'uv' }}
     - name: Install dependencies with uv
       if: ${{ inputs.package-manager == 'uv' && inputs.install-dependencies == 'true' }}
       run: uv sync --locked --all-extras --dev
