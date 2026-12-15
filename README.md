@@ -35,19 +35,6 @@ We offer several actions for linting, formatting, building and testing packages/
   with:
     version: 3.9
     token: ${{ secrets.FOO_BAR }}
-- name: Run coverage for javascript
-  uses: greenbone/actions/coverage-js@v3
-```
-
-### GoLang
-
-```yml
-- name: Check Lint and Format in GoLang Projects
-  uses: greenbone/actions/lint-golang@v3
-  with:
-    version: "1.18"
-    generate: go generate # mocks, docs, etc
-    golangci-lint: v1.50 # specify golangci-lint version
 ```
 
 ### CLang
@@ -60,7 +47,6 @@ We offer several actions for linting, formatting, building and testing packages/
 ## Language independent Actions
 ### Branch protection
 
-* [Lock and unlock a branch in a GitHub repository](https://github.com/greenbone/actions/tree/v2/lock-branch)
 * [Allow and disallow admin users bypassing protection rules](https://github.com/greenbone/actions/tree/v2/admin-bypass)
 
 ### Other useful actions

@@ -14,7 +14,7 @@ runs:
     - name: "Checkout Repository"
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     - name: "Dependency Review"
-      uses: actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294 # v5.0.0
+      uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
       with:
         fail-on-severity: high
         comment-summary-in-pr: true
@@ -23,11 +23,14 @@ runs:
         allow-dependencies-licenses: ${{ inputs.allow-dependencies-licenses }}
         allow-licenses: |
           0BSD,
+          AGPL-3.0-only,
           AGPL-3.0-or-later,
           Apache-2.0,
           Apache-2.0 WITH LLVM-exception,
           BlueOak-1.0.0,
           BSD-2-Clause,
+          BSD-2-Clause-Patent,
+          BSD-2-Clause-Views,
           BSD-3-Clause-Clear,
           BSD-3-Clause,
           BSL-1.0,
@@ -37,6 +40,8 @@ runs:
           CC-BY-4.0,
           CC-BY-SA-4.0,
           CC0-1.0,
+          CDLA-Permissive-2.0,
+          curl,
           EPL-2.0,
           GPL-1.0-or-later,
           GPL-2.0-only,
@@ -45,6 +50,7 @@ runs:
           GPL-3.0-only,
           GPL-3.0-or-later,
           GPL-3.0,
+          HPND-Markus-Kuhn,
           ISC,
           LGPL-2.0-only,
           LGPL-2.0-or-later,
@@ -60,7 +66,9 @@ runs:
           MIT-CMU,
           MPL-1.1,
           MPL-2.0,
+          OFL-1.0,
           OFL-1.1,
+          OpenVision,
           PSF-2.0,
           Python-2.0,
           Python-2.0.1,
