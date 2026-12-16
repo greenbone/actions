@@ -44,7 +44,7 @@ runs:
   steps:
     - name: Install poetry
       if: ${{ inputs.package-manager == 'poetry' }}
-      uses: greenbone/actions/poetry@v3
+      uses: $/poetry
       with:
         python-version: ${{ inputs.python-version }}
         poetry-version: ${{ inputs.poetry-version }}
@@ -55,7 +55,7 @@ runs:
         working-directory: ${{ inputs.working-directory }}
     - name: Install uv
       if: ${{ inputs.package-manager == 'uv' }}
-      uses: greenbone/actions/uv@v3
+      uses: $/uv
       with:
         python-version: ${{ inputs.python-version }}
         uv-version: ${{ inputs.uv-version }}

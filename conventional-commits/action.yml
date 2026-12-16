@@ -67,7 +67,7 @@ runs:
           git fetch -- origin "$HEAD_REF"
       shell: bash
     - name: Set up Python and Poetry
-      uses: greenbone/actions/uv@v3
+      uses: $/uv
       with:
         python-version: ${{ inputs.python-version }}
         uv-version: ${{ inputs.uv-version }}

@@ -42,11 +42,11 @@ runs:
       with:
         ref: ${{ inputs.target }}
     - name: Set up pontos
-      uses: greenbone/actions/setup-pontos@v3
+      uses: $/setup-pontos
       with:
         python-version: ${{ inputs.python-version }}
     - name: Set git name, mail and origin
-      uses: greenbone/actions/set-github-user@v3
+      uses: $/set-github-user
       with:
         user: ${{ inputs.github-user }}
         mail: ${{ inputs.github-user-mail }}

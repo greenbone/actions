@@ -28,7 +28,7 @@ runs:
   using: "composite"
   steps:
     - name: Setup
-      uses: greenbone/actions/uv@v3
+      uses: $/uv
       with:
         python-version: ${{ inputs.python-version }}
         uv-version: ${{ inputs.uv-version }}

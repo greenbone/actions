@@ -28,7 +28,7 @@ runs:
       with:
         python-version: ${{ inputs.python-version }}
     - name: Install uv
-      uses: greenbone/actions/uv@v3
+      uses: $/uv
       with:
         python-version: ${{ inputs.python-version }}
     - name: Build

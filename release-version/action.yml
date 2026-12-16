@@ -52,7 +52,7 @@ runs:
   using: "composite"
   steps:
     - name: Setup pontos
-      uses: greenbone/actions/uv@v3
+      uses: $/uv
       with:
         python-version: ${{ inputs.python-version }}
         cache-suffix: pontos
