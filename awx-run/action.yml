@@ -65,11 +65,6 @@ runs:
         include-deps: true
         python-version: ${{ inputs.python-version }}
 
-    - name: Install Ansible Galaxy Collection
-      shell: bash
-      run: |
-        ansible-galaxy collection install awx.awx
-
     - name: Run AWX project update
       if: inputs.project-name
       shell: bash
