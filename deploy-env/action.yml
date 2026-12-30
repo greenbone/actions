@@ -49,14 +49,6 @@ branding:
 runs:
   using: "composite"
   steps:
-    - name: Setup ansible.windows
-      if: inputs.os == 'windows'
-      shell: bash
-      run: |
-        # No pywinrm package install with pipx ansible.
-        pip install pywinrm ansible
-        ansible-galaxy collection install ansible.windows --force
-
     - name: Create ssh key
       if: inputs.ssh-key
       shell: bash
